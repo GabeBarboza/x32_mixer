@@ -54,6 +54,7 @@ export interface MixerStoreState {
   setChannelPanLocal: (index: number, pan: number) => void;
   setChannelMuteLocal: (index: number, muted: boolean) => void;
   setChannelSoloLocal: (index: number, solo: boolean) => void;
+  setChannelNameLocal: (index: number, name: string) => void;
   setMasterFaderLocal: (fader: number) => void;
   setMasterMuteLocal: (muted: boolean) => void;
 }
@@ -156,6 +157,14 @@ export const useMixerStore = create<MixerStoreState>((set) => ({
       if (index < 0 || index >= CHANNEL_COUNT) return state;
       const nextChannels = state.channels.slice();
       nextChannels[index] = { ...nextChannels[index], solo };
+      return { channels: nextChannels };
+    }),
+
+  setChannelNameLocal: (index, name) =>
+    set((state) => {
+      if (index < 0 || index >= CHANNEL_COUNT) return state;
+      const nextChannels = state.channels.slice();
+      nextChannels[index] = { ...nextChannels[index], name };
       return { channels: nextChannels };
     }),
 

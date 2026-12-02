@@ -143,6 +143,11 @@ class MixerClient {
     void this.invoke('SetChannelSolo', index0 + 1, solo);
   }
 
+  setChannelName(index0: number, name: string): void {
+    useMixerStore.getState().setChannelNameLocal(index0, name);
+    void this.invoke('SetChannelName', index0 + 1, name);
+  }
+
   setMasterFader(value: number): void {
     useMixerStore.getState().setMasterFaderLocal(value);
     this.sendMasterFaderThrottled(value);
