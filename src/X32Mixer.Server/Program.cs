@@ -169,6 +169,8 @@ app.MapPost("/api/session/disconnect", async (MixerSessionManager sessionManager
     return Results.Ok(session);
 });
 
+app.MapFallbackToFile("index.html");
+
 app.Run();
 
 public sealed record ConnectionUpsertRequest(Guid? Id, string? Label, string IpAddress, int? Port);
