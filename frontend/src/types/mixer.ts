@@ -4,6 +4,7 @@ export type ConnectionStatus =
   | 'Disconnected'
   | 'Connecting'
   | 'Connected'
+  | 'Reconnecting'
   | 'Error'
   | 0
   | 1

@@ -153,6 +153,10 @@ class MixerClient {
     void this.invoke('SetMasterMute', muted);
   }
 
+  clearSolo(): Promise<void> {
+    return this.invoke('ClearSolo');
+  }
+
   async startSimulator(): Promise<void> {
     const response = await fetch('/api/session/simulator', { method: 'POST' });
     if (!response.ok) {

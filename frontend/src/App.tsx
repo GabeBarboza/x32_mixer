@@ -1,20 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ConnectionBanner } from './components/mixer/ConnectionBanner';
+import { ConnectionModal } from './components/mixer/ConnectionModal';
 import { MixerBoard } from './components/mixer/MixerBoard';
+import { TopBar } from './components/mixer/TopBar';
 import { mixerClient } from './realtime/mixerClient';
 import { useMixerStore } from './store/mixerStore';
-import { isSessionConnected, isSimulatorMode, type BankFilter } from './types/mixer';
-
-const BANKS: { id: BankFilter; label: string }[] = [
-  { id: '1-16', label: '1–16' },
-  { id: '17-32', label: '17–32' },
-  { id: 'all', label: 'Todos' },
-];
 
 export function App() {
-  const bank = useMixerStore((s) => s.bank);
-  const setBank = useMixerStore((s) => s.setBank);
-  const connectionState = useMixerStore((s) => s.connectionState);
   const session = useMixerStore((s) => s.session);
+  const [modalOpen, setModalOpen] = useState(false);
+  const checkedInitialSession = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -29,62 +24,24 @@ export function App() {
     };
   }, []);
 
-  const connected = isSessionConnected(session?.status);
-  const simulator = isSimulatorMode(session?.mode);
-
-  const handleStartSimulator = () => {
-    void mixerClient.startSimulator().catch(() => {
-      // Handled by session status
-    });
-  };
+  useEffect(() => {
+    if (session && !checkedInitialSession.current) {
+      checkedInitialSession.current = true;
+      if (session.status === 'Disconnected' || session.status === 0) {
+        setModalOpen(true);
+      }
+    }
+  }, [session]);
 
   return (
     <div className="console-shell">
-      <header className="console-header">
-        <div className="header-left">
-          <span className="console-title">X32 MIXER</span>
-          <span
-            className={`status-pill ${
-              connectionState === 'connected' ? 'is-online' : 'is-offline'
-            }`}
-          >
-            {connectionState === 'connected'
-              ? connected
-                ? simulator
-                  ? 'Simulador Ativo'
-                  : session?.consoleModel ?? 'Conectado'
-                : 'Hub Conectado (Desconectado da Mesa)'
-              : connectionState === 'reconnecting'
-                ? 'Reconectando...'
-                : 'Desconectado'}
-          </span>
-          {connectionState === 'connected' && !connected && (
-            <button
-              type="button"
-              className="simulator-btn"
-              onClick={handleStartSimulator}
-            >
-              Ativar Simulador
-            </button>
-          )}
-        </div>
-
-        <nav className="bank-tabs" aria-label="Bancos de canais">
-          {BANKS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`bank-tab ${bank === item.id ? 'is-active' : ''}`}
-              aria-pressed={bank === item.id}
-              onClick={() => setBank(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
+      <TopBar onOpenConnectionModal={() => setModalOpen(true)} />
+      <ConnectionBanner onOpenConnectionModal={() => setModalOpen(true)} />
       <MixerBoard />
+      <ConnectionModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 }
