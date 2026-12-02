@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\X32Mixer.Protocol\X32Mixer.Protocol.csproj" />
+    <ProjectReference Include="..\X32Mixer.Storage\X32Mixer.Storage.csproj" />
+  </ItemGroup>
+
+</Project>
