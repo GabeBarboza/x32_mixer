@@ -10,8 +10,8 @@
 | H-001 | Nucleo OSC e dominio | concluida | s-h001 | 2026-12-02T01:26Z | 2026-12-02T01:31Z | wt:story/h-001 |
 | H-002 | Storage JSON conexoes | concluida | s-h002 | 2026-12-02T01:26Z | 2026-12-02T01:31Z | wt:story/h-002 |
 | H-003 | Frontend Canvas e controles | concluida | s-h003 | 2026-12-02T01:26Z | 2026-12-02T01:31Z | wt:story/h-003 |
-| H-004 | Implementar servidor ASP.NET Core, Modo Simulador X32, Hub SignalR e API de conexoes | pendente | — | — | — | — |
-| H-005 | Implementar driver UDP OSC real para X32/M32 com /info, carga /node, /xremote e reconexao | pendente | — | — | — | — |
+| H-004 | Server Simulador SignalR | concluida | s-h004 | 2026-12-02T01:51Z | 2026-12-02T01:58Z | wt:story/h-004 |
+| H-005 | Driver UDP X32 Real | concluida | s-h005 | 2026-12-02T01:51Z | 2026-12-02T01:58Z | wt:story/h-005 |
 | H-006 | Integrar SignalR no frontend e entregar mesa de 32 canais + Master L/R fixo | pendente | — | — | — | — |
 | H-007 | Integrar driver UDP X32 real no servidor com persistencia automatica e recuperacao de queda | pendente | — | — | — | — |
 | H-008 | Implementar barra superior (CLEAR SOLO, status, alerta de queda) e modal de conexao | pendente | — | — | — | — |
@@ -29,3 +29,7 @@
 - 2026-12-02T01:31Z — H-001 — concluida — X32Mixer.Protocol com codec OSC, blobs meters, /node, curva 1024 passos e IConsoleTransport | validacao: dotnet build ok, dotnet test 28/28 ok | arquivos: src/X32Mixer.Protocol, tests/X32Mixer.Protocol.Tests
 - 2026-12-02T01:31Z — H-002 — concluida — X32Mixer.Storage com JsonConnectionStore atomico thread-safe | validacao: dotnet test 5/5 ok | arquivos: src/X32Mixer.Storage, tests/X32Mixer.Storage.Tests
 - 2026-12-02T01:31Z — H-003 — concluida — Frontend Vite+React+TS com Canvas VU 60fps fora do estado React, VerticalFader e PanSlider | validacao: npm test 11/11 ok, typecheck ok, build ok | arquivos: frontend/src
+- 2026-12-02T01:51Z — H-004 — em-andamento — iniciada (sessao s-h004, wt:story/h-004)
+- 2026-12-02T01:51Z — H-005 — em-andamento — iniciada (sessao s-h005, wt:story/h-005)
+- 2026-12-02T01:58Z — H-004 — concluida — X32Mixer.Server com SimulatorX32Transport, MixerSessionManager, MixerHub e API /api/connections | validacao: dotnet build ok, Server.Tests 5/5 ok | arquivos: src/X32Mixer.Server, tests/X32Mixer.Server.Tests
+- 2026-12-02T01:58Z — H-005 — concluida — X32Mixer.OscClient com RealX32Transport UDP, /info, /node 3ms, /xremote, /meters e watchdog | validacao: OscClient.Tests 5/5 ok | arquivos: src/X32Mixer.OscClient, tests/X32Mixer.OscClient.Tests
