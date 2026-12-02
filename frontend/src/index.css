@@ -1,0 +1,255 @@
+:root {
+  color-scheme: dark;
+  --bg-console: #12151a;
+  --bg-strip: #1a1e25;
+  --bg-strip-border: #2a303b;
+  --bg-master: #1f191c;
+  --text-primary: #e5e7eb;
+  --text-muted: #9ca3af;
+  --accent-zero: #38bdf8;
+  --accent-master: #ef4444;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-console);
+  color: var(--text-primary);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.console-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #0d1014;
+  border-bottom: 1px solid var(--bg-strip-border);
+  font-size: 13px;
+}
+
+.console-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.console-subtitle {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.console-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.channels-scroll {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px;
+  gap: 6px;
+}
+
+.channel-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  min-width: 72px;
+  background: var(--bg-strip);
+  border: 1px solid var(--bg-strip-border);
+  border-radius: 6px;
+  padding: 6px 4px;
+  gap: 6px;
+}
+
+.master-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  min-width: 96px;
+  background: var(--bg-master);
+  border-left: 2px solid #451a1a;
+  padding: 8px 6px;
+  gap: 8px;
+}
+
+.strip-badge {
+  width: 100%;
+  text-align: center;
+  padding: 3px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-mute-btn {
+  width: 100%;
+  padding: 3px 0;
+  border: 1px solid #374151;
+  border-radius: 4px;
+  background: #242933;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.strip-mute-btn.is-muted {
+  background: #991b1b;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.strip-meter-fader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* PanSlider */
+.pan-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pan-label {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.pan-track {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: #0d1014;
+  border: 1px solid #2d333f;
+  border-radius: 3px;
+  cursor: ew-resize;
+}
+
+.pan-center-mark {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: #4b5563;
+}
+
+.pan-thumb {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #60a5fa;
+  pointer-events: none;
+}
+
+/* VerticalFader */
+.fader-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fader-db-readout {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  min-width: 46px;
+  text-align: center;
+}
+
+.fader-track {
+  position: relative;
+  width: 34px;
+  background: #0d1014;
+  border: 1px solid #2d333f;
+  border-radius: 4px;
+  cursor: ns-resize;
+}
+
+.fader-groove {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #2d333f;
+}
+
+.fader-zero-mark {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 1px;
+  background: var(--accent-zero);
+  opacity: 0.8;
+}
+
+.fader-scale-mark {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: #374151;
+}
+
+.fader-cap {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 28px;
+  background: linear-gradient(180deg, #4b5563 0%, #374151 50%, #1f2937 100%);
+  border: 1px solid #6b7280;
+  border-radius: 3px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fader-cap--master {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 50%, #7f1d1d 100%);
+  border-color: #f87171;
+}
+
+.fader-cap-line {
+  width: 80%;
+  height: 2px;
+  background: #f9fafb;
+}
