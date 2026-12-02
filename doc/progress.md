@@ -12,8 +12,8 @@
 | H-003 | Frontend Canvas e controles | concluida | s-h003 | 2026-12-02T01:26Z | 2026-12-02T01:31Z | wt:story/h-003 |
 | H-004 | Server Simulador SignalR | concluida | s-h004 | 2026-12-02T01:51Z | 2026-12-02T01:58Z | wt:story/h-004 |
 | H-005 | Driver UDP X32 Real | concluida | s-h005 | 2026-12-02T01:51Z | 2026-12-02T01:58Z | wt:story/h-005 |
-| H-006 | Integrar SignalR no frontend e entregar mesa de 32 canais + Master L/R fixo | pendente | — | — | — | — |
-| H-007 | Integrar driver UDP X32 real no servidor com persistencia automatica e recuperacao de queda | pendente | — | — | — | — |
+| H-006 | Mesa 32ch e Master SignalR | concluida | s-h006 | 2026-12-02T02:15Z | 2026-12-02T02:29Z | wt:story/h-006 |
+| H-007 | Integrar Driver Real no Server | concluida | s-h007 | 2026-12-02T02:15Z | 2026-12-02T02:29Z | wt:story/h-007 |
 | H-008 | Implementar barra superior (CLEAR SOLO, status, alerta de queda) e modal de conexao | pendente | — | — | — | — |
 | H-009 | Implementar edicao inline de nome de canal (ASCII 12 chars) com fallback e sincronia | pendente | — | — | — | — |
 | H-010 | Finalizar empacotamento Single-App ASP.NET Core e validacao E2E multi-cliente | pendente | — | — | — | — |
@@ -33,3 +33,7 @@
 - 2026-12-02T01:51Z — H-005 — em-andamento — iniciada (sessao s-h005, wt:story/h-005)
 - 2026-12-02T01:58Z — H-004 — concluida — X32Mixer.Server com SimulatorX32Transport, MixerSessionManager, MixerHub e API /api/connections | validacao: dotnet build ok, Server.Tests 5/5 ok | arquivos: src/X32Mixer.Server, tests/X32Mixer.Server.Tests
 - 2026-12-02T01:58Z — H-005 — concluida — X32Mixer.OscClient com RealX32Transport UDP, /info, /node 3ms, /xremote, /meters e watchdog | validacao: OscClient.Tests 5/5 ok | arquivos: src/X32Mixer.OscClient, tests/X32Mixer.OscClient.Tests
+- 2026-12-02T02:15Z — H-006 — em-andamento — iniciada (sessao s-h006, wt:story/h-006)
+- 2026-12-02T02:15Z — H-007 — em-andamento — iniciada (sessao s-h007, wt:story/h-007)
+- 2026-12-02T02:29Z — H-006 — concluida — Frontend SignalR, mixerStore, ChannelStrip 32ch, bancos 1-16/17-32/Todos e Master L/R fixo | validacao: npm test 14/14 ok, typecheck ok, build ok | arquivos: frontend/src
+- 2026-12-02T02:29Z — H-007 — concluida — RealX32Transport integrado no X32Mixer.Server com upsert connections.json e testes E2E | validacao: dotnet test X32Mixer.sln 48/48 ok | arquivos: src/X32Mixer.Server, src/X32Mixer.OscClient, tests/X32Mixer.Server.Tests
