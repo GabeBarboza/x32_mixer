@@ -1,4 +1,6 @@
+using System.Net.Sockets;
 using System.Text.Json.Serialization;
+using X32Mixer.OscClient;
 using X32Mixer.Server.Hubs;
 using X32Mixer.Server.Session;
 using X32Mixer.Server.Transport;
@@ -31,12 +33,23 @@ builder.Services.AddCors(options =>
     });
 });
 
-string connectionsPath = builder.Configuration["Storage:ConnectionsFilePath"] ?? Path.Combine("data", "connections.json");
-builder.Services.AddSingleton<IConnectionStore>(_ => new JsonConnectionStore(connectionsPath));
-builder.Services.AddSingleton<IConsoleTransportFactory, UnconfiguredConsoleTransportFactory>();
+builder.Services.AddSingleton<IConnectionStore>(sp =>
+{
+    string connectionsPath = sp.GetRequiredService<IConfiguration>()["Storage:ConnectionsFilePath"]
+        ?? Path.Combine("data", "connections.json");
+    return new JsonConnectionStore(connectionsPath);
+});
+builder.Services.AddSingleton(_ => new X32TransportOptions());
+builder.Services.AddSingleton<IConsoleTransportFactory, RealX32TransportFactory>();
 builder.Services.AddSingleton<MixerSessionManager>();
 
 var app = builder.Build();
+
+app.Lifetime.ApplicationStopping.Register(() =>
+{
+    var sessionManager = app.Services.GetRequiredService<MixerSessionManager>();
+    sessionManager.DisposeAsync().AsTask().GetAwaiter().GetResult();
+});
 
 app.UseCors();
 app.UseDefaultFiles();
@@ -87,18 +100,62 @@ app.MapPost("/api/session/simulator", async (MixerSessionManager sessionManager,
     return Results.Ok(session);
 });
 
-app.MapPost("/api/session/connect", async (ConnectSessionRequest request, MixerSessionManager sessionManager, CancellationToken ct) =>
+app.MapPost("/api/session/connect", async (
+    ConnectSessionRequest request,
+    MixerSessionManager sessionManager,
+    IConnectionStore connectionStore,
+    CancellationToken ct) =>
 {
     if (string.IsNullOrWhiteSpace(request.IpAddress))
     {
         return Results.BadRequest(new { error = "IpAddress is required." });
     }
 
-    int port = request.Port is > 0 ? request.Port.Value : 10023;
+    int port = request.Port ?? 10023;
+    if (port is < 1 or > 65535)
+    {
+        return Results.BadRequest(new { error = "Port must be between 1 and 65535." });
+    }
+
+    string ipAddress = request.IpAddress.Trim();
     try
     {
-        var session = await sessionManager.ConnectRealAsync(request.IpAddress.Trim(), port, request.Label, ct).ConfigureAwait(false);
+        var session = await sessionManager.ConnectRealAsync(ipAddress, port, request.Label, ct).ConfigureAwait(false);
+
+        string label = string.IsNullOrWhiteSpace(request.Label)
+            ? $"{session.ConsoleModel ?? "X32"} @ {ipAddress}"
+            : request.Label.Trim();
+
+        await connectionStore.UpsertAsync(new SavedConsoleConnection
+        {
+            Id = Guid.Empty,
+            IpAddress = ipAddress,
+            Port = port,
+            Label = label,
+            ConsoleModel = session.ConsoleModel,
+            FirmwareVersion = session.FirmwareVersion,
+            LastConnectedAt = DateTimeOffset.UtcNow
+        }, ct).ConfigureAwait(false);
+
         return Results.Ok(session);
+    }
+    catch (TimeoutException)
+    {
+        return Results.Json(
+            new { error = $"Console não respondeu em {ipAddress}:{port}" },
+            statusCode: StatusCodes.Status504GatewayTimeout);
+    }
+    catch (SocketException)
+    {
+        return Results.Json(
+            new { error = $"Console não respondeu em {ipAddress}:{port}" },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+    {
+        return Results.Json(
+            new { error = $"Console não respondeu em {ipAddress}:{port}" },
+            statusCode: StatusCodes.Status504GatewayTimeout);
     }
     catch (NotSupportedException ex)
     {

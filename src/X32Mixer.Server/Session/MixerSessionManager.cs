@@ -28,6 +28,7 @@ public sealed class MixerSessionManager : IAsyncDisposable
     private ConsoleSession _session;
     private IConsoleTransport? _activeTransport;
     private int _connectedClients;
+    private int _disposed;
 
     public MixerSessionManager(
         IHubContext<MixerHub> hubContext,
@@ -122,19 +123,48 @@ public sealed class MixerSessionManager : IAsyncDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var transport = _transportFactory.CreateRealTransport();
             await CloseActiveTransportLockedAsync(cancellationToken).ConfigureAwait(false);
 
+            _session = _session with
+            {
+                Mode = ConsoleMode.Real,
+                Status = ConnectionStatus.Connecting,
+                IpAddress = ipAddress,
+                Port = port,
+                ConsoleModel = null,
+                FirmwareVersion = null,
+                AnySoloActive = false,
+                LastActivityUtc = DateTimeOffset.UtcNow,
+                ErrorMessage = null
+            };
+            await _hubContext.Clients.All.SendAsync("SessionUpdated", _session, cancellationToken).ConfigureAwait(false);
+
+            var transport = _transportFactory.CreateRealTransport();
             SubscribeTransport(transport);
             _activeTransport = transport;
 
             _logger.LogInformation("Connecting to real X32 console at {IpAddress}:{Port} ({Label}).", ipAddress, port, label ?? "unnamed");
             await transport.ConnectAsync(ipAddress, port, cancellationToken).ConfigureAwait(false);
+
+            await _hubContext.Clients.All.SendAsync("StateSnapshot", GetSnapshot(), cancellationToken).ConfigureAwait(false);
+            await _hubContext.Clients.All.SendAsync("SessionUpdated", _session, cancellationToken).ConfigureAwait(false);
             return _session;
         }
         catch (Exception ex) when (ex is not NotSupportedException)
         {
             _logger.LogError(ex, "Failed to connect to real X32 console at {IpAddress}:{Port}.", ipAddress, port);
+            await CloseActiveTransportLockedAsync(CancellationToken.None).ConfigureAwait(false);
+
+            _session = _session with
+            {
+                Mode = ConsoleMode.Real,
+                Status = ConnectionStatus.Error,
+                IpAddress = ipAddress,
+                Port = port,
+                LastActivityUtc = DateTimeOffset.UtcNow,
+                ErrorMessage = $"Console não respondeu em {ipAddress}:{port}"
+            };
+            await BroadcastSafeAsync("SessionUpdated", _session).ConfigureAwait(false);
             throw;
         }
         finally
@@ -192,6 +222,11 @@ public sealed class MixerSessionManager : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -272,7 +307,12 @@ public sealed class MixerSessionManager : IAsyncDisposable
 
     private void OnSessionChanged(ConsoleSession session)
     {
+        bool reconnected = _session.Status == ConnectionStatus.Connecting && session.Status == ConnectionStatus.Connected;
         _session = session;
+        if (reconnected)
+        {
+            _ = BroadcastSafeAsync("StateSnapshot", GetSnapshot());
+        }
         _ = BroadcastSafeAsync("SessionUpdated", session);
     }
 

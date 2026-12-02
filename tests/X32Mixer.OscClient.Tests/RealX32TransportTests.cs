@@ -105,7 +105,7 @@ public sealed class RealX32TransportTests
 
         Assert.NotNull(muteOffMsg);
         Assert.True(OscPacketCodec.TryRead(muteOffMsg.RawPacket, out OscPacketReader reader));
-        Assert.True(reader.TryGetInt(0, out int onValue));
+        Assert.True(reader.TryGetInt32(0, out int onValue));
         Assert.Equal(1, onValue);
     }
 

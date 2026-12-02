@@ -519,7 +519,7 @@ public sealed class RealX32Transport : IConsoleTransport
             return;
         }
 
-        string address = reader.GetAddressString();
+        string address = System.Text.Encoding.ASCII.GetString(reader.AddressBytes);
         ProcessOscDelta(address, reader);
     }
 
@@ -596,7 +596,7 @@ public sealed class RealX32Transport : IConsoleTransport
             return;
         }
 
-        if (OscNodeParser.TryParseSoloSwitch(nodeText, out int chSolo, out bool solo))
+        if (TryParseSoloSwitchNode(nodeText, out int chSolo, out bool solo))
         {
             ChannelStripState updated;
             bool anySolo;
@@ -611,7 +611,7 @@ public sealed class RealX32Transport : IConsoleTransport
             return;
         }
 
-        if (OscNodeParser.TryParseGlobalSolo(nodeText, out bool anySoloActive))
+        if (TryParseGlobalSoloNode(nodeText, out bool anySoloActive))
         {
             UpdateSession(s => s with { AnySoloActive = anySoloActive });
         }
@@ -637,19 +637,19 @@ public sealed class RealX32Transport : IConsoleTransport
                 ChannelStripState current = _channels[ch - 1];
                 switch (suffix)
                 {
-                    case "/mix/fader" when reader.TryGetFloat(0, out float fader):
+                    case "/mix/fader" when reader.TryGetFloat32(0, out float fader):
                         updated = current with { Fader = fader, FaderDb = X32FaderCurve.FloatToDb(fader) };
                         break;
-                    case "/mix/pan" when reader.TryGetFloat(0, out float pan):
+                    case "/mix/pan" when reader.TryGetFloat32(0, out float pan):
                         updated = current with { Pan = pan };
                         break;
-                    case "/mix/on" when reader.TryGetInt(0, out int onVal):
+                    case "/mix/on" when reader.TryGetInt32(0, out int onVal):
                         updated = current with { Muted = onVal == 0 };
                         break;
                     case "/config/name" when reader.TryGetString(0, out string name):
                         updated = current with { Name = ChannelNameSanitizer.Sanitize(name) };
                         break;
-                    case "/config/color" when reader.TryGetInt(0, out int color):
+                    case "/config/color" when reader.TryGetInt32(0, out int color):
                         updated = current with { Color = Math.Clamp(color, 0, 15) };
                         break;
                 }
@@ -674,13 +674,13 @@ public sealed class RealX32Transport : IConsoleTransport
             {
                 switch (address)
                 {
-                    case X32Addresses.MasterFader when reader.TryGetFloat(0, out float fader):
+                    case X32Addresses.MasterFader when reader.TryGetFloat32(0, out float fader):
                         updated = _master with { Fader = fader, FaderDb = X32FaderCurve.FloatToDb(fader) };
                         break;
-                    case X32Addresses.MasterPan when reader.TryGetFloat(0, out float pan):
+                    case X32Addresses.MasterPan when reader.TryGetFloat32(0, out float pan):
                         updated = _master with { Pan = pan };
                         break;
-                    case X32Addresses.MasterMixOn when reader.TryGetInt(0, out int onVal):
+                    case X32Addresses.MasterMixOn when reader.TryGetInt32(0, out int onVal):
                         updated = _master with { Muted = onVal == 0 };
                         break;
                     case X32Addresses.MasterName when reader.TryGetString(0, out string name):
@@ -704,7 +704,7 @@ public sealed class RealX32Transport : IConsoleTransport
         if (address.StartsWith("/-stat/solosw/", StringComparison.Ordinal) &&
             int.TryParse(address.AsSpan("/-stat/solosw/".Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out int soloCh) &&
             soloCh is >= X32Addresses.MinChannel and <= X32Addresses.MaxChannel &&
-            reader.TryGetInt(0, out int soloVal))
+            reader.TryGetInt32(0, out int soloVal))
         {
             ChannelStripState updated;
             bool anySolo;
@@ -719,10 +719,50 @@ public sealed class RealX32Transport : IConsoleTransport
             return;
         }
 
-        if (address == X32Addresses.GlobalSolo && reader.TryGetInt(0, out int globalSolo))
+        if (address == X32Addresses.GlobalSolo && reader.TryGetInt32(0, out int globalSolo))
         {
             UpdateSession(s => s with { AnySoloActive = globalSolo != 0 });
         }
+    }
+
+    private static bool TryParseSoloSwitchNode(string nodeText, out int channel, out bool solo)
+    {
+        channel = 0;
+        solo = false;
+        const string prefix = "/-stat/solosw/";
+        if (!nodeText.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string[] parts = nodeText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2 ||
+            !int.TryParse(parts[0].AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out channel) ||
+            channel is < X32Addresses.MinChannel or > X32Addresses.MaxChannel)
+        {
+            return false;
+        }
+
+        solo = string.Equals(parts[1], "ON", StringComparison.OrdinalIgnoreCase) || parts[1] == "1";
+        return true;
+    }
+
+    private static bool TryParseGlobalSoloNode(string nodeText, out bool anySolo)
+    {
+        anySolo = false;
+        if (!nodeText.StartsWith(X32Addresses.GlobalSolo, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string[] parts = nodeText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2)
+        {
+            return false;
+        }
+
+        anySolo = string.Equals(parts[1], "ON", StringComparison.OrdinalIgnoreCase) || parts[1] == "1";
+        return true;
     }
 
     private Task SendNodeQueryAsync(string nodePath, CancellationToken cancellationToken) =>
