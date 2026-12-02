@@ -1,0 +1,25 @@
+# Pipeline lock (nunca versionar)
+doc/.progress.lock/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# Build estático gerado para Single-App e dados locais em runtime
+src/X32Mixer.Server/wwwroot/
+data/connections.json
+
+# OS / Editores
+.DS_Store
+Thumbs.db
