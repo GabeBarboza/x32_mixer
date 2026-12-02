@@ -16,7 +16,7 @@
 | H-007 | Integrar Driver Real no Server | concluida | s-h007 | 2026-12-02T02:15Z | 2026-12-02T02:29Z | wt:story/h-007 |
 | H-008 | TopBar ClearSolo e Modal Conexao | concluida | s-h008 | 2026-12-02T02:30Z | 2026-12-02T02:34Z | wt:story/h-008 |
 | H-009 | Edicao Inline Nome Canal | concluida | s-h009 | 2026-12-02T02:30Z | 2026-12-02T02:34Z | wt:story/h-009 |
-| H-010 | Finalizar empacotamento Single-App ASP.NET Core e validacao E2E multi-cliente | pendente | — | — | — | — |
+| H-010 | Single-App e Validacao E2E | concluida | s-h010 | 2026-12-02T02:35Z | 2026-12-02T02:38Z | wt:story/h-010 |
 
 ## Validacao
 > PENDENTE: comandos ainda nao detectados (contrato, secao 7).
@@ -41,3 +41,5 @@
 - 2026-12-02T02:30Z — H-009 — em-andamento — iniciada (sessao s-h009, wt:story/h-009)
 - 2026-12-02T02:34Z — H-008 — concluida — TopBar com CLEAR SOLO, ConnectionBanner e ConnectionModal | validacao: npm test 19/19 ok, typecheck ok, build ok | arquivos: frontend/src
 - 2026-12-02T02:34Z — H-009 — concluida — EditableChannelName inline ASCII 12 chars com fallback CH N | validacao: npm test 19/19 ok, typecheck ok, build ok | arquivos: frontend/src
+- 2026-12-02T02:35Z — H-010 — em-andamento — iniciada (sessao s-h010, wt:story/h-010)
+- 2026-12-02T02:38Z — H-010 — concluida — Single-App ASP.NET Core (wwwroot/ + MapFallbackToFile), script build-release.ps1, README e teste SingleAppStaticServingTests | validacao: dotnet test 49/49 ok, npm test 24/24 ok, typecheck ok, build ok | arquivos: frontend/vite.config.ts, src/X32Mixer.Server/Program.cs, scripts/build-release.ps1, README.md, tests/X32Mixer.Server.Tests/SingleAppStaticServingTests.cs
