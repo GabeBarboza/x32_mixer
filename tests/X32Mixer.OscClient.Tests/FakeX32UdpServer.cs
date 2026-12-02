@@ -87,7 +87,7 @@ internal sealed class FakeX32UdpServer : IAsyncDisposable
                     continue;
                 }
 
-                string address = reader.GetAddressString();
+                string address = System.Text.Encoding.ASCII.GetString(reader.AddressBytes);
                 ReceivedMessages.Enqueue(new ReceivedOscMessage(address, result.Buffer, DateTimeOffset.UtcNow));
 
                 if (address == "/info" && RespondToInfo)

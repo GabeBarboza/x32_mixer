@@ -1,3 +1,4 @@
+using X32Mixer.OscClient;
 using X32Mixer.Protocol.Domain;
 
 namespace X32Mixer.Server.Transport;
@@ -11,12 +12,16 @@ public interface IConsoleTransportFactory
 }
 
 /// <summary>
-/// Default factory used before the real UDP transport (H-007) is registered.
+/// Default factory that creates <see cref="RealX32Transport"/> instances configured via <see cref="X32TransportOptions"/>.
 /// </summary>
-public sealed class UnconfiguredConsoleTransportFactory : IConsoleTransportFactory
+public sealed class RealX32TransportFactory : IConsoleTransportFactory
 {
-    public IConsoleTransport CreateRealTransport()
+    private readonly X32TransportOptions _options;
+
+    public RealX32TransportFactory(X32TransportOptions options)
     {
-        throw new NotSupportedException("Real X32 UDP transport is not configured yet.");
+        _options = options;
     }
+
+    public IConsoleTransport CreateRealTransport() => new RealX32Transport(_options);
 }

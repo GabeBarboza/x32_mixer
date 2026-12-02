@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\X32Mixer.OscClient.Tests\FakeX32UdpServer.cs" Link="FakeX32UdpServer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\X32Mixer.OscClient\X32Mixer.OscClient.csproj" />
     <ProjectReference Include="..\..\src\X32Mixer.Server\X32Mixer.Server.csproj" />
   </ItemGroup>
 

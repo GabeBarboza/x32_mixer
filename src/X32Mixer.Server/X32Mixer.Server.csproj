@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\X32Mixer.OscClient\X32Mixer.OscClient.csproj" />
     <ProjectReference Include="..\X32Mixer.Protocol\X32Mixer.Protocol.csproj" />
     <ProjectReference Include="..\X32Mixer.Storage\X32Mixer.Storage.csproj" />
   </ItemGroup>
