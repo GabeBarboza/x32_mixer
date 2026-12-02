@@ -14,8 +14,8 @@
 | H-005 | Driver UDP X32 Real | concluida | s-h005 | 2026-12-02T01:51Z | 2026-12-02T01:58Z | wt:story/h-005 |
 | H-006 | Mesa 32ch e Master SignalR | concluida | s-h006 | 2026-12-02T02:15Z | 2026-12-02T02:29Z | wt:story/h-006 |
 | H-007 | Integrar Driver Real no Server | concluida | s-h007 | 2026-12-02T02:15Z | 2026-12-02T02:29Z | wt:story/h-007 |
-| H-008 | Implementar barra superior (CLEAR SOLO, status, alerta de queda) e modal de conexao | pendente | — | — | — | — |
-| H-009 | Implementar edicao inline de nome de canal (ASCII 12 chars) com fallback e sincronia | pendente | — | — | — | — |
+| H-008 | TopBar ClearSolo e Modal Conexao | concluida | s-h008 | 2026-12-02T02:30Z | 2026-12-02T02:34Z | wt:story/h-008 |
+| H-009 | Edicao Inline Nome Canal | concluida | s-h009 | 2026-12-02T02:30Z | 2026-12-02T02:34Z | wt:story/h-009 |
 | H-010 | Finalizar empacotamento Single-App ASP.NET Core e validacao E2E multi-cliente | pendente | — | — | — | — |
 
 ## Validacao
@@ -37,3 +37,7 @@
 - 2026-12-02T02:15Z — H-007 — em-andamento — iniciada (sessao s-h007, wt:story/h-007)
 - 2026-12-02T02:29Z — H-006 — concluida — Frontend SignalR, mixerStore, ChannelStrip 32ch, bancos 1-16/17-32/Todos e Master L/R fixo | validacao: npm test 14/14 ok, typecheck ok, build ok | arquivos: frontend/src
 - 2026-12-02T02:29Z — H-007 — concluida — RealX32Transport integrado no X32Mixer.Server com upsert connections.json e testes E2E | validacao: dotnet test X32Mixer.sln 48/48 ok | arquivos: src/X32Mixer.Server, src/X32Mixer.OscClient, tests/X32Mixer.Server.Tests
+- 2026-12-02T02:30Z — H-008 — em-andamento — iniciada (sessao s-h008, wt:story/h-008)
+- 2026-12-02T02:30Z — H-009 — em-andamento — iniciada (sessao s-h009, wt:story/h-009)
+- 2026-12-02T02:34Z — H-008 — concluida — TopBar com CLEAR SOLO, ConnectionBanner e ConnectionModal | validacao: npm test 19/19 ok, typecheck ok, build ok | arquivos: frontend/src
+- 2026-12-02T02:34Z — H-009 — concluida — EditableChannelName inline ASCII 12 chars com fallback CH N | validacao: npm test 19/19 ok, typecheck ok, build ok | arquivos: frontend/src
